@@ -2,8 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main, develop]
-  pull_request:
+    branches: [main, develop, 'feature/**']
   workflow_dispatch:
 
 permissions:
@@ -24,9 +23,11 @@ jobs:
           git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - run: flutter pub get
-      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: dart format --output=none --set-exit-if-changed lib test packages
       - run: flutter analyze
       - run: flutter test
+      - run: dart test
+        working-directory: packages/notes_core
 
   ios:
     runs-on: macos-latest
