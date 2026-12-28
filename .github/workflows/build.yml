@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# Mac machines are scarce, so don't build commits that are already outdated.
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   FLUTTER_VERSION: 3.50.4
 
@@ -31,22 +36,6 @@ jobs:
       - run: dart test
         working-directory: packages/notes_core
 
-  # Checks that the app starts and shows its screen. Simulators don't have
-  # Bluetooth, so sync has to be tested on a real phone.
-  ios-simulator:
-    runs-on: macos-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v7
-      - *flutter
-      - name: Start simulator
-        run: |
-          id=$(xcrun simctl list devices available | grep -E '^ +iPhone' | head -1 | grep -oE '[0-9A-F-]{36}')
-          xcrun simctl boot "$id"
-          xcrun simctl bootstatus "$id" -b
-          echo "SIMULATOR=$id" >> "$GITHUB_ENV"
-      - run: flutter test integration_test -d "$SIMULATOR"
-
   ios:
     runs-on: macos-latest
     timeout-minutes: 45
@@ -65,3 +54,12 @@ jobs:
           name: EasilyNoted-ios
           path: EasilyNoted.ipa
           if-no-files-found: error
+      # Checks that the app starts and shows its screen. Simulators don't have
+      # Bluetooth, so sync has to be tested on a real phone.
+      - name: Start simulator
+        run: |
+          id=$(xcrun simctl list devices available | grep -E '^ +iPhone' | head -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$id"
+          xcrun simctl bootstatus "$id" -b
+          echo "SIMULATOR=$id" >> "$GITHUB_ENV"
+      - run: flutter test integration_test -d "$SIMULATOR"
