@@ -52,7 +52,10 @@ void main() {
 
   test('the device keeps its id', () async {
     final file = File('${directory.path}/device.json');
-    final first = await DeviceRegistry.load(file);
-    expect((await DeviceRegistry.load(file)).deviceId, first.deviceId);
+    final first = await DeviceRegistry.load(file, deviceName: 'PC');
+    expect(
+      (await DeviceRegistry.load(file, deviceName: 'PC')).deviceId,
+      first.deviceId,
+    );
   });
 }
