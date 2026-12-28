@@ -1,5 +1,5 @@
-#ifndef RUNNER_BLE_SENDER_H_
-#define RUNNER_BLE_SENDER_H_
+#ifndef RUNNER_BLE_HOST_H_
+#define RUNNER_BLE_HOST_H_
 
 #include <flutter/binary_messenger.h>
 #include <flutter/encodable_value.h>
@@ -14,14 +14,14 @@
 #include <string>
 #include <vector>
 
-// Advertises a Bluetooth LE service that the phone subscribes to. This is only
-// the transport: message contents and retries are handled in ble_sender.dart.
-class BleSender : public std::enable_shared_from_this<BleSender> {
+// Advertises a Bluetooth LE service that phones connect to, and exchanges
+// packets with them. Everything else is handled in ble_link.dart.
+class BleHost : public std::enable_shared_from_this<BleHost> {
  public:
   // Posted to the window to move events from Bluetooth threads to its thread.
   static constexpr UINT kEventMessage = WM_APP + 1;
 
-  BleSender(HWND window, flutter::BinaryMessenger* messenger);
+  BleHost(HWND window, flutter::BinaryMessenger* messenger);
 
   // Connects the Dart side. Separate from the constructor because it needs
   // weak_from_this().
@@ -33,16 +33,20 @@ class BleSender : public std::enable_shared_from_this<BleSender> {
   void Stop();
 
  private:
+  using Result = std::shared_ptr<flutter::MethodResult<flutter::EncodableValue>>;
+
   winrt::fire_and_forget Start();
-  winrt::fire_and_forget Send(std::vector<uint8_t> frame);
+  winrt::fire_and_forget Send(std::string id, std::vector<uint8_t> packet,
+                              Result result);
 
   HWND window_;
   flutter::MethodChannel<flutter::EncodableValue> channel_;
-  bool starting_ = false;
+  // Counts starts and stops, so that a start notices it has been overtaken.
+  int generation_ = 0;
   winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::
       GattServiceProvider provider_{nullptr};
   winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::
-      GattLocalCharacteristic message_{nullptr};
+      GattLocalCharacteristic to_phone_{nullptr};
 };
 
-#endif  // RUNNER_BLE_SENDER_H_
+#endif  // RUNNER_BLE_HOST_H_

@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:notes_core/notes_core.dart';
 
-import 'prototype/ble_prototype_page.dart';
-
 class NoteList extends StatefulWidget {
   const NoteList({
     super.key,
@@ -11,6 +9,7 @@ class NoteList extends StatefulWidget {
     required this.onSelect,
     required this.onDelete,
     required this.onCreate,
+    required this.onShowDevices,
   });
 
   final List<Note> notes;
@@ -18,6 +17,7 @@ class NoteList extends StatefulWidget {
   final ValueChanged<Note> onSelect;
   final ValueChanged<Note> onDelete;
   final VoidCallback onCreate;
+  final VoidCallback onShowDevices;
 
   @override
   State<NoteList> createState() => _NoteListState();
@@ -60,13 +60,9 @@ class _NoteListState extends State<NoteList> {
                 ),
               ),
               IconButton(
-                tooltip: 'Bluetooth test',
-                icon: const Icon(Icons.bluetooth),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const BlePrototypePage(),
-                  ),
-                ),
+                tooltip: 'Devices',
+                icon: const Icon(Icons.devices),
+                onPressed: widget.onShowDevices,
               ),
               IconButton(
                 tooltip: 'New note',

@@ -6,7 +6,11 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app.dart';
 import 'notes_controller.dart';
+import 'sync/ble_link.dart';
+import 'sync/sync_service.dart';
 
+/// On iOS this also runs without a screen, when the system starts the app in
+/// the background because the PC has something to send.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final support = (await getApplicationSupportDirectory()).path;
@@ -20,5 +24,11 @@ Future<void> main() async {
     deviceId: registry.deviceId,
   );
   await repository.load();
-  runApp(EasilyNotedApp(controller: NotesController(repository)));
+  final sync = SyncService(
+    repository: repository,
+    registry: registry,
+    link: BleLink(),
+  );
+  await sync.start();
+  runApp(EasilyNotedApp(controller: NotesController(repository), sync: sync));
 }

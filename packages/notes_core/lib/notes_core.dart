@@ -11,5 +11,6 @@ export 'src/note_store.dart';
 export 'src/security/pairing_code.dart';
 export 'src/security/secure_connection.dart';
 export 'src/sync/message_connection.dart';
+export 'src/sync/packets.dart';
 export 'src/sync/sync_hub.dart';
 export 'src/sync/sync_message.dart' show SyncProtocolException;

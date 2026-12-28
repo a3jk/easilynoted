@@ -1,10 +1,14 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:easilynoted/app.dart';
 import 'package:easilynoted/notes_controller.dart';
+import 'package:easilynoted/sync/sync_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notes_core/notes_core.dart';
+
+import 'fake_bluetooth.dart';
 
 class MemoryStore implements NoteStore {
   final saved = <String, Note>{};
@@ -25,17 +29,33 @@ class MemoryStore implements NoteStore {
 void main() {
   late MemoryStore store;
   late NotesController controller;
+  late Directory directory;
+  late SyncService sync;
 
-  setUp(() {
+  setUp(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
     store = MemoryStore();
     controller = NotesController(NoteRepository(store, deviceId: 'a' * 32));
   });
+
+  setUp(() async {
+    directory = await Directory.systemTemp.createTemp('easilynoted_test');
+    sync = SyncService(
+      repository: controller.repository,
+      registry: await DeviceRegistry.load(
+        File('${directory.path}/device.json'),
+        deviceName: 'Test',
+      ),
+      link: FakeBluetooth().phoneLink,
+    );
+  });
+  tearDown(() => directory.delete(recursive: true));
 
   Future<void> start(WidgetTester tester, Size size) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = size;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(EasilyNotedApp(controller: controller));
+    await tester.pumpWidget(EasilyNotedApp(controller: controller, sync: sync));
   }
 
   const phone = Size(390, 844);
@@ -164,5 +184,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('No note selected'), findsOneWidget);
     await controller.flush();
+  });
+
+  testWidgets('the phone checks a code before using Bluetooth', (tester) async {
+    await start(tester, phone);
+    await tester.tap(find.byTooltip('Devices'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '1234');
+    await tester.tap(find.widgetWithText(FilledButton, 'Pair'));
+    await tester.pump();
+    expect(find.text('The code has 16 letters and digits.'), findsOneWidget);
+    expect(sync.link.isRunning, isFalse);
   });
 }
