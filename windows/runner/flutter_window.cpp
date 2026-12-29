@@ -25,9 +25,9 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
-  ble_sender_ = std::make_shared<BleSender>(
+  ble_host_ = std::make_shared<BleHost>(
       GetHandle(), flutter_controller_->engine()->messenger());
-  ble_sender_->Listen();
+  ble_host_->Listen();
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
@@ -43,9 +43,9 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
-  if (ble_sender_) {
-    ble_sender_->Stop();
-    ble_sender_ = nullptr;
+  if (ble_host_) {
+    ble_host_->Stop();
+    ble_host_ = nullptr;
   }
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
@@ -69,9 +69,9 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
   }
 
   switch (message) {
-    case BleSender::kEventMessage:
-      if (ble_sender_) {
-        ble_sender_->DeliverEvent(lparam);
+    case BleHost::kEventMessage:
+      if (ble_host_) {
+        ble_host_->DeliverEvent(lparam);
       }
       return 0;
     case WM_FONTCHANGE:

@@ -5,13 +5,16 @@ import 'package:notes_core/notes_core.dart';
 import 'note_editor.dart';
 import 'note_list.dart';
 import 'notes_controller.dart';
+import 'sync/devices_page.dart';
+import 'sync/sync_service.dart';
 
 /// Shows list and editor side by side on wide windows, and one at a time on
 /// phones and narrow windows.
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, required this.controller});
+  const HomePage({super.key, required this.controller, required this.sync});
 
   final NotesController controller;
+  final SyncService sync;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -31,6 +34,10 @@ class _HomePageState extends State<HomePage> {
     setState(() => _selectedId = id);
     if (previous != null) _controller.finishEditing(previous);
   }
+
+  void _showDevices() => Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => DevicesPage(sync: widget.sync)),
+  );
 
   void _createNote() => _select(_controller.create().id);
 
@@ -81,6 +88,7 @@ class _HomePageState extends State<HomePage> {
       onSelect: (note) => _select(note.id),
       onDelete: _delete,
       onCreate: _createNote,
+      onShowDevices: _showDevices,
     );
     final editor = open == null
         ? null

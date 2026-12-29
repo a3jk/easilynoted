@@ -53,6 +53,23 @@ connection. The implementation is tested against published test vectors.
 Notes and keys are not encrypted on the devices themselves. They are protected
 by the user account on the PC and by the app sandbox and passcode on the phone.
 
+## Bluetooth
+
+The PC advertises a Bluetooth LE service, and the phone connects to it and stays
+connected. Messages are split into packets that fit the connection. The native
+code (`ble_host.cpp`, `BleClient.swift`) only moves packets; everything else is
+in Dart. Bluetooth is only used once there is a paired device, or while pairing.
+
+When the PC sends something, iOS wakes the app. If iOS had shut the app down, it
+starts it again without a screen. The app therefore starts its Flutter engine at
+launch, and the screen attaches to that same engine later.
+
+The phone talks to one device at a time. That is enough even with an always-on
+device, because whichever one is near passes on the notes of the others.
+
+On the phone, notes are excluded from iCloud Backup, which would otherwise put
+them in the cloud.
+
 ## Adding an always-on device
 
 A Raspberry Pi would be one more device, not a special server:

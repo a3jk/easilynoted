@@ -1,9 +1,12 @@
 # EasilyNoted
 
 Simple notes for Windows and iOS. Notes are stored on the device.
-Peer-to-peer sync between devices is planned but not built yet. The Bluetooth
-button opens a prototype that tests whether the PC can wake the phone app. Its
-test messages are not encrypted.
+The PC and phone sync directly with each other over Bluetooth, encrypted and
+without a cloud service. The phone receives notes while the app is closed, unless
+it was swiped away in the app switcher.
+
+To pair, open Devices on the PC, choose Pair a phone, and enter the code on the
+phone.
 
     flutter test
     cd packages/notes_core && dart test

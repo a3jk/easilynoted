@@ -4,11 +4,17 @@ import 'package:material_ui/material_ui.dart';
 
 import 'home_page.dart';
 import 'notes_controller.dart';
+import 'sync/sync_service.dart';
 
 class EasilyNotedApp extends StatefulWidget {
-  const EasilyNotedApp({super.key, required this.controller});
+  const EasilyNotedApp({
+    super.key,
+    required this.controller,
+    required this.sync,
+  });
 
   final NotesController controller;
+  final SyncService sync;
 
   @override
   State<EasilyNotedApp> createState() => _EasilyNotedAppState();
@@ -25,7 +31,7 @@ class _EasilyNotedAppState extends State<EasilyNotedApp> {
       onInactive: widget.controller.settle,
       // Closing the window on desktop waits for this to finish.
       onExitRequested: () async {
-        await widget.controller.settle();
+        await widget.sync.finish();
         return AppExitResponse.exit;
       },
     );
@@ -50,6 +56,6 @@ class _EasilyNotedAppState extends State<EasilyNotedApp> {
     debugShowCheckedModeBanner: false,
     theme: _theme(Brightness.light),
     darkTheme: _theme(Brightness.dark),
-    home: HomePage(controller: widget.controller),
+    home: HomePage(controller: widget.controller, sync: widget.sync),
   );
 }
