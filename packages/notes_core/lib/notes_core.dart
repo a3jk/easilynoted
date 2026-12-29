@@ -8,6 +8,8 @@ export 'src/note.dart';
 export 'src/note_merge.dart';
 export 'src/note_repository.dart';
 export 'src/note_store.dart';
+export 'src/security/pairing_code.dart';
+export 'src/security/secure_connection.dart';
 export 'src/sync/message_connection.dart';
 export 'src/sync/sync_hub.dart';
 export 'src/sync/sync_message.dart' show SyncProtocolException;

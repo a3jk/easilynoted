@@ -34,6 +34,25 @@ On connecting, one side sends its root. If the other's differs, it answers with
 a summary, and the two exchange only notes that differ. After sending an edit, a
 device sends its root again, so anything missed is caught.
 
+## Pairing and encryption
+
+Sync only runs over a `SecureConnection`, whatever carries it. The VPN or
+Bluetooth is never trusted to provide security.
+
+1. One device shows a 16-character code for 5 minutes, and the other one enters
+   it. The code works once.
+2. The devices agree on a random key that only the two of them store.
+3. From then on they recognise each other by that key, without a code.
+
+Every connection starts with a Noise `NNpsk2` handshake (X25519,
+ChaCha20-Poly1305, SHA-256), first with the code and later with the stored key.
+Each connection gets fresh encryption keys, so recorded traffic stays unreadable
+even if a stored key leaks. Altered, repeated or missing messages end the
+connection. The implementation is tested against published test vectors.
+
+Notes and keys are not encrypted on the devices themselves. They are protected
+by the user account on the PC and by the app sandbox and passcode on the phone.
+
 ## Adding an always-on device
 
 A Raspberry Pi would be one more device, not a special server:

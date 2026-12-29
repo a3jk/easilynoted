@@ -13,6 +13,7 @@ Future<void> main() async {
   final separator = Platform.pathSeparator;
   final registry = await DeviceRegistry.load(
     File('$support${separator}device.json'),
+    deviceName: Platform.localHostname,
   );
   final repository = NoteRepository(
     FileNoteStore(Directory('$support${separator}notes')),
