@@ -22,10 +22,10 @@ class _EasilyNotedAppState extends State<EasilyNotedApp> {
     super.initState();
     _lifecycle = AppLifecycleListener(
       // iOS may suspend the app at any point after it leaves the foreground.
-      onInactive: widget.controller.flush,
+      onInactive: widget.controller.settle,
       // Closing the window on desktop waits for this to finish.
       onExitRequested: () async {
-        await widget.controller.flush();
+        await widget.controller.settle();
         return AppExitResponse.exit;
       },
     );

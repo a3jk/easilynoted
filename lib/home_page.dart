@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:notes_core/notes_core.dart';
 
-import 'note.dart';
 import 'note_editor.dart';
 import 'note_list.dart';
 import 'notes_controller.dart';
@@ -71,7 +71,10 @@ class _HomePageState extends State<HomePage> {
   );
 
   Widget _buildLayout(BuildContext context, bool wide) {
-    final selected = _selectedId == null ? null : _controller[_selectedId!];
+    var selected = _selectedId == null ? null : _controller[_selectedId!];
+    // It may have been deleted on another device.
+    if (selected != null && selected.deleted) selected = null;
+    final open = selected;
     final list = NoteList(
       notes: _controller.notes,
       selectedId: wide ? _selectedId : null,
@@ -79,13 +82,13 @@ class _HomePageState extends State<HomePage> {
       onDelete: _delete,
       onCreate: _createNote,
     );
-    final editor = selected == null
+    final editor = open == null
         ? null
         : NoteEditor(
             key: _editorKey,
-            note: selected,
-            onChanged: (text) => _controller.edit(selected.id, text),
-            onDelete: () => _delete(selected),
+            note: open,
+            onChanged: (text) => _controller.edit(open.id, text),
+            onDelete: () => _delete(open),
             onBack: wide ? null : () => _select(null),
           );
 
@@ -105,7 +108,7 @@ class _HomePageState extends State<HomePage> {
     }
 
     return PopScope(
-      canPop: wide || selected == null,
+      canPop: wide || open == null,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _select(null);
       },

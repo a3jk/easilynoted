@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-
-import 'note.dart';
+import 'package:notes_core/notes_core.dart';
 
 class NoteEditor extends StatefulWidget {
   const NoteEditor({
@@ -32,6 +31,14 @@ class _NoteEditorState extends State<NoteEditor> {
       final previous = _text;
       _text = TextEditingController(text: widget.note.text);
       WidgetsBinding.instance.addPostFrameCallback((_) => previous.dispose());
+    } else if (widget.note.text != _text.text) {
+      // Another device changed the open note. Keep the cursor where it was.
+      final text = widget.note.text;
+      final cursor = _text.selection.baseOffset.clamp(0, text.length);
+      _text.value = TextEditingValue(
+        text: text,
+        selection: TextSelection.collapsed(offset: cursor),
+      );
     }
   }
 

@@ -1,11 +1,10 @@
 import 'dart:async';
 
 import 'package:easilynoted/app.dart';
-import 'package:easilynoted/note.dart';
-import 'package:easilynoted/note_store.dart';
 import 'package:easilynoted/notes_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:notes_core/notes_core.dart';
 
 class MemoryStore implements NoteStore {
   final saved = <String, Note>{};
@@ -29,7 +28,7 @@ void main() {
 
   setUp(() {
     store = MemoryStore();
-    controller = NotesController(store);
+    controller = NotesController(NoteRepository(store, deviceId: 'a' * 32));
   });
 
   Future<void> start(WidgetTester tester, Size size) async {
@@ -65,12 +64,13 @@ void main() {
       await tester.tap(find.byTooltip('New note'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).last, text);
-      await tester.pump(NotesController.saveDelay);
+      await tester.pump(NoteRepository.saveDelay);
     }
     await tester.tap(find.widgetWithText(ListTile, 'One'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'One changed');
-    await tester.pump(NotesController.saveDelay);
+    await tester.pump(NoteRepository.saveDelay);
+    await controller.settle();
     expect(
       store.saved.values.map((n) => n.text),
       unorderedEquals(['One changed', 'Two']),
@@ -98,7 +98,7 @@ void main() {
     for (final text in ['Apples', 'Pears']) {
       controller.edit(controller.create().id, text);
     }
-    await controller.flush();
+    await controller.settle();
     await tester.pump();
     await tester.enterText(find.byType(TextField), 'app');
     await tester.pump();
@@ -137,5 +137,32 @@ void main() {
     gate.complete();
     await second;
     expect(store.saved.values.single.text, 'Last words');
+  });
+
+  testWidgets('an open note follows changes from another device', (
+    tester,
+  ) async {
+    await start(tester, desktop);
+    final note = controller.create();
+    controller.edit(note.id, 'From here');
+    await controller.settle();
+    await tester.pump();
+    await tester.tap(find.widgetWithText(ListTile, 'From here'));
+    await tester.pumpAndSettle();
+
+    final theirs = controller[note.id]!.edited(
+      deviceId: 'b' * 32,
+      text: 'From there',
+    );
+    controller.repository.applyRemote(theirs);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, 'From there'), findsOneWidget);
+
+    controller.repository.applyRemote(
+      theirs.edited(deviceId: 'b' * 32, text: '', deleted: true),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('No note selected'), findsOneWidget);
+    await controller.flush();
   });
 }

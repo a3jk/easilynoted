@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:notes_core/notes_core.dart';
 
-import 'note.dart';
 import 'prototype/ble_prototype_page.dart';
 
 class NoteList extends StatefulWidget {
@@ -132,7 +132,8 @@ class _NoteListState extends State<NoteList> {
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
         subtitle: Text(
-          '${_date(context, note.modifiedAt)}  ${note.preview}',
+          '${_date(context, note.modifiedAt)}  '
+          '${note.conflictCopy ? 'Conflict copy: ' : ''}${note.preview}',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),

@@ -6,12 +6,13 @@ button opens a prototype that tests whether the PC can wake the phone app. Its
 test messages are not encrypted.
 
     flutter test
+    cd packages/notes_core && dart test
     flutter run -d windows
 
-GitHub Actions builds an unsigned iOS app on every push to `main` and `develop`
-and on every pull request. Download `EasilyNoted-ios` from the run, unzip it and
+GitHub Actions builds an unsigned iOS app on every push to `main`, `develop`
+and feature branches. Download `EasilyNoted-ios` from the run, unzip it and
 install the IPA with a tool that signs it, such as Sideloadly.
 
-Code that depends on the platform sits behind `NoteStore`. `main.dart` and
-`file_note_store.dart` are the only files that use the file system, so those
-are what a future web version needs to replace.
+Notes, storage and sync live in `packages/notes_core`, which doesn't depend on
+Flutter. See [docs/sync.md](docs/sync.md) for how sync works. A future web version
+needs its own `NoteStore` and `main.dart`, as those use the file system.
